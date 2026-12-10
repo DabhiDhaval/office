@@ -22,15 +22,15 @@ A React/Vite admin dashboard and Node/Express/Mongoose API for customer records,
    Copy-Item server\.env.example server\.env
    ```
 
-   Set `MONGODB_URI`, `JWT_SECRET` (at least 32 characters), and `CLIENT_ORIGIN` in `server\.env`. Never commit `.env`.
+   Set `MONGODB_URI`, `JWT_SECRET` (at least 32 characters), and `CLIENT_ORIGIN` in `server\.env`. The server loads this file relative to its own source directory, including when a workspace script is launched from the repository root. The example URI is local-only; for Atlas, use a URI such as `mongodb+srv://<db-user>:<url-encoded-password>@<cluster-host>/<database>?retryWrites=true&w=majority` and use the same database URI in Vercel. Never commit `.env`.
 
-3. Create the first administrator. Use a unique password with at least 12 characters:
+3. Create the first administrator. Use a unique password with at least 10 characters:
 
    ```powershell
-   npm.cmd run create-admin -w server -- admin@yourcompany.com "choose-a-unique-password-12-chars-or-more" "Office Admin"
+   npm.cmd run create-admin -w server -- admin@yourcompany.com "choose-a-unique-password-10-chars-or-more" "Office Admin"
    ```
 
-   Create staff accounts using `npm.cmd run create-staff -w server -- staff@yourcompany.com "choose-a-unique-password-12-chars-or-more" "Staff Name"`.
+   Create staff accounts using `npm.cmd run create-staff -w server -- staff@yourcompany.com "choose-a-unique-password-10-chars-or-more" "Staff Name"`.
 
 4. Start both applications:
 
@@ -70,7 +70,7 @@ The root `vercel.json` builds the Vite client as static assets, routes `/api/*` 
    - Optionally set `INVOICE_PREFIX` and `INVOICE_START_NUMBER` before generating any invoices.
    - Leave `VITE_API_URL` unset; the client calls `/api` on the same deployment.
 4. In MongoDB Atlas, create a database user and allow network access for the Vercel deployment. Prefer Vercel Static IPs/Secure Compute where available; avoid broad public access when a restricted network path is available.
-5. Deploy. The configured build command is `npm run build`, with output in `client/dist`. Create the first admin against the production database from a secure terminal with the production `MONGODB_URI` and a unique 12+ character password. Do not put database credentials or admin passwords in source control or Vercel build logs.
+5. Deploy. The configured build command is `npm run build`, with output in `client/dist`. Create the first admin against the production database from a secure terminal with the production `MONGODB_URI` and a unique password of at least 10 characters. Do not put database credentials or admin passwords in source control or Vercel build logs.
 6. Visit the deployment URL, sign in, and complete **Company settings**. Verify GSTIN, PAN, address, bank account and tax rates before issuing any production invoice.
 
 Vercel Functions have execution time and package-size limits. The configured PDF function has a 60-second maximum; test PDF output on the target Vercel plan. For large documents or heavier traffic, move PDF rendering to a dedicated worker/service.
@@ -88,6 +88,7 @@ Calculation and validation tests run without MongoDB. Full API/PDF smoke tests r
 ## Business and security notes
 
 - User registration is disabled. Provision admin/staff accounts through the CLI; passwords are stored as bcrypt hashes.
+- After provisioning, verify the account in MongoDB Atlas Data Explorer under the database selected by `MONGODB_URI`, in the `users` collection. Search by email and confirm the role; `passwordHash` is a hash, not the original password.
 - Staff can create and edit drafts; only administrators can change company details, cancel invoices or change invoice numbers. Finalized invoice content is immutable; cancellations and number changes are audited.
 - Cancelling an invoice preserves its original record and does not recycle its number.
 - Existing invoice snapshots are preserved during rebranding. Existing company profiles keep their current contact, GST and bank fields when the name is changed; verify those details in settings before issuing invoices under Rudra Gems.

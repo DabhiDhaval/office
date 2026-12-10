@@ -1,7 +1,8 @@
 import dotenv from 'dotenv'
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
-dotenv.config()
+dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) })
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
@@ -13,4 +14,17 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development')
 })
 
-export const config = envSchema.parse(process.env)
+const mongodbUri = process.env.MONGODB_URI?.trim()
+if (!mongodbUri) {
+  throw new Error('Missing required environment variable MONGODB_URI. Set it in server/.env or in the deployment environment.')
+}
+
+const parsedConfig = envSchema.safeParse({ ...process.env, MONGODB_URI: mongodbUri })
+if (!parsedConfig.success) {
+  const details = parsedConfig.error.issues
+    .map((issue) => `${issue.path.join('.') || 'environment'}: ${issue.message}`)
+    .join('; ')
+  throw new Error(`Invalid server configuration: ${details}`)
+}
+
+export const config = parsedConfig.data
