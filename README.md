@@ -59,7 +59,7 @@ Financial years run April–March. MongoDB's yearly counter and unique invoice-n
 
 ## Deploy to Vercel
 
-The root `vercel.json` builds the Vite client as static assets and routes `/api/*` to a Node.js serverless function. The API reuses its Mongoose connection across warm function invocations. PDF generation uses local Puppeteer during development and `@sparticuz/chromium` with `puppeteer-core` in Vercel.
+The root `vercel.json` builds the Vite client as static assets, routes `/api/*` to the root `api/index.js` serverless function before the SPA fallback, and sends all other client-side routes to `client/dist/index.html`. The function restores the original API path before dispatching to Express. The API reuses its Mongoose connection across warm function invocations. PDF generation uses local Puppeteer during development and `@sparticuz/chromium` with `puppeteer-core` in Vercel.
 
 1. Push the project to a Git provider and import the repository in Vercel. Keep the **Root Directory** at the repository root.
 2. Use Node.js **24.x** in the Vercel project settings. The root package requires Node.js 22.17+ for the serverless Chromium runtime.
