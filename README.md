@@ -59,7 +59,7 @@ Financial years run April–March. MongoDB's yearly counter and unique invoice-n
 
 ## Deploy to Vercel
 
-The root `vercel.json` builds the Vite client as static assets, routes `/api/*` to the root `api/index.js` serverless function before the SPA fallback, and sends all other client-side routes to `client/dist/index.html`. The function restores the original API path before dispatching to Express. The API reuses its Mongoose connection across warm function invocations. PDF generation uses local Puppeteer during development and `@sparticuz/chromium` with `puppeteer-core` in Vercel.
+The root `vercel.json` builds the Vite client as static assets in the root `dist` directory, routes `/api/*` to the root `api/index.js` serverless function before the SPA fallback, and sends all other client-side routes to `dist/index.html`. The function restores the original API path before dispatching to Express. The API reuses its Mongoose connection across warm function invocations. PDF generation uses local Puppeteer during development and `@sparticuz/chromium` with `puppeteer-core` in Vercel.
 
 1. Push the project to a Git provider and import the repository in Vercel. Keep the **Root Directory** at the repository root.
 2. Use Node.js **24.x** in the Vercel project settings. The root package requires Node.js 22.17+ for the serverless Chromium runtime.
@@ -70,7 +70,7 @@ The root `vercel.json` builds the Vite client as static assets, routes `/api/*` 
    - Optionally set `INVOICE_PREFIX` and `INVOICE_START_NUMBER` before generating any invoices.
    - Leave `VITE_API_URL` unset; the client calls `/api` on the same deployment.
 4. In MongoDB Atlas, create a database user and allow network access for the Vercel deployment. Prefer Vercel Static IPs/Secure Compute where available; avoid broad public access when a restricted network path is available.
-5. Deploy. The configured build command is `npm run build`, with output in `client/dist`. Create the first admin against the production database from a secure terminal with the production `MONGODB_URI` and a unique password of at least 10 characters. Do not put database credentials or admin passwords in source control or Vercel build logs.
+5. Deploy. The configured build command is `npm run build`, with output in `dist`. Create the first admin against the production database from a secure terminal with the production `MONGODB_URI` and a unique password of at least 10 characters. Do not put database credentials or admin passwords in source control or Vercel build logs.
 6. Visit the deployment URL, sign in, and complete **Company settings**. Verify GSTIN, PAN, address, bank account and tax rates before issuing any production invoice.
 
 Vercel Functions have execution time and package-size limits. The configured PDF function has a 60-second maximum; test PDF output on the target Vercel plan. For large documents or heavier traffic, move PDF rendering to a dedicated worker/service.
